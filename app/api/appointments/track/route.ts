@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
   const phone = request.nextUrl.searchParams.get('phone');
   if (phone !== null) {
-    const digits = phone.replace(/\\D/g, '');
+    const digits = phone.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 15) {
       return NextResponse.json({ error: 'Geçerli bir telefon numarası gir.' }, { status: 400 });
     }
