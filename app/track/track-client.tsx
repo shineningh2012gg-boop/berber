@@ -116,8 +116,12 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
           <button className="button button-dark" disabled={busy}>{busy ? 'Kontrol ediliyor…' : 'Randevumu bul'}</button>
         </form>
         {error && <p className="track-error" role="alert">{error}</p>}
-        <div className="track-phone-lookup">
-          <h2>Telefon numarasıyla randevularım</h2>
+        <a className="track-forgot-link" href="#phone-lookup">Randevu kodumu unuttum <span aria-hidden="true">↓</span></a>
+        <div className="track-phone-lookup" id="phone-lookup">
+          <div className="track-phone-heading">
+            <span>TAKİP KODUNU BUL</span>
+            <h2>Telefon numaranla randevunu bul</h2>
+          </div>
           <p>Randevu oluştururken kullandığın telefon numarasını girerek randevularını görüntüleyebilirsin.</p>
           <form onSubmit={lookupByPhone} className="track-form">
             <label>Telefon numarası
