@@ -2,6 +2,14 @@
 
 import { useState } from 'react';
 
+type PhoneAppointment = {
+  appointment_number: string;
+  service_name: string;
+  starts_at: string;
+  duration_minutes: number;
+  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed';
+};
+
 type TrackedAppointment = {
   serviceName: string;
   startsAt: string;
@@ -26,6 +34,10 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [phoneAppointments, setPhoneAppointments] = useState<PhoneAppointment[] | null>(null);
+  const [phoneError, setPhoneError] = useState('');
+  const [phoneBusy, setPhoneBusy] = useState(false);
 
   async function lookup(event: React.FormEvent) {
     event.preventDefault();
@@ -41,6 +53,24 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
       setError(cause instanceof Error ? cause.message : 'Takip bilgisi alınamadı.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function lookupByPhone(event: React.FormEvent) {
+    event.preventDefault();
+    setPhoneBusy(true);
+    setPhoneError('');
+    setPhoneAppointments(null);
+    try {
+      const response = await fetch('/api/appointments/track?phone=' + encodeURIComponent(phone), { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Randevular bulunamadı.');
+      setPhoneAppointments(result.appointments || []);
+      if (!result.appointments?.length) setPhoneError('Bu telefon numarasıyla eşleşen randevu bulunamadı.');
+    } catch (cause) {
+      setPhoneError(cause instanceof Error ? cause.message : 'Randevular alınamadı.');
+    } finally {
+      setPhoneBusy(false);
     }
   }
 
@@ -86,6 +116,50 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
           <button className="button button-dark" disabled={busy}>{busy ? 'Kontrol ediliyor…' : 'Randevumu bul'}</button>
         </form>
         {error && <p className="track-error" role="alert">{error}</p>}
+        <div className="track-phone-lookup">
+          <h2>Telefon numarasıyla randevularım</h2>
+          <p>Randevu oluştururken kullandığın telefon numarasını girerek randevularını görüntüleyebilirsin.</p>
+          <form onSubmit={lookupByPhone} className="track-form">
+            <label>Telefon numarası
+              <input
+                type="tel"
+                value={phone}
+                onChange={event => setPhone(event.target.value)}
+                placeholder="05XX XXX XX XX"
+                autoComplete="tel"
+                minLength={10}
+                maxLength={24}
+                required
+              />
+            </label>
+            <button className="button button-dark" disabled={phoneBusy}>{phoneBusy ? 'Aranıyor…' : 'Randevularımı bul'}</button>
+          </form>
+          {phoneError && <p className="track-error" role="alert">{phoneError}</p>}
+          {phoneAppointments && phoneAppointments.length > 0 && (
+            <div className="track-result">
+              <h2>Bulunan randevular</h2>
+              {phoneAppointments.map(item => {
+                const itemDate = new Date(item.starts_at);
+                return (
+                  <article key={item.appointment_number} className="track-phone-item">
+                    <div className="track-status">
+                      <span>Randevu numarası</span>
+                      <strong>{item.appointment_number}</strong>
+                    </div>
+                    <dl>
+                      <div><dt>Hizmet</dt><dd>{item.service_name}</dd></div>
+                      <div><dt>Tarih</dt><dd>{itemDate.toLocaleDateString('tr-TR', { dateStyle: 'long' })}</dd></div>
+                      <div><dt>Saat</dt><dd>{itemDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</dd></div>
+                      <div><dt>Süre</dt><dd>{item.duration_minutes} dakika</dd></div>
+                      <div><dt>Durum</dt><dd>{statusText[item.status] || item.status}</dd></div>
+                    </dl>
+                  </article>
+                );
+              })}
+              <p className="track-note">İptal işlemi için randevu oluştururken verilen özel NOIR takip kodunu kullanmalısın.</p>
+            </div>
+          )}
+        </div>
         {appointment && date && (
           <div className="track-result">
             <div className="track-status">
