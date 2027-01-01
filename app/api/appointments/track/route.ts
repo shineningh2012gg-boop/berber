@@ -27,6 +27,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Takip sistemi şu anda kullanılamıyor.' }, { status: 503 });
   }
 
+  const phone = request.nextUrl.searchParams.get('phone');
+  if (phone !== null) {
+    const digits = phone.replace(/\\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      return NextResponse.json({ error: 'Geçerli bir telefon numarası gir.' }, { status: 400 });
+    }
+    const { data, error } = await supabase.rpc('get_public_appointments_by_phone', {
+      p_phone: phone,
+    });
+    if (error) {
+      console.error('Phone appointment lookup failed:', error);
+      return NextResponse.json({ error: 'Randevular şu anda alınamıyor.' }, { status: 500 });
+    }
+    return NextResponse.json({ appointments: data || [] }, { headers: { 'Cache-Control': 'no-store' } });
+  }
+
   const tokenHash = getTokenHash(request.nextUrl.searchParams.get('code') || '');
   if (!tokenHash) {
     return NextResponse.json({ error: 'Takip kodunu kontrol et.' }, { status: 400 });
