@@ -142,3 +142,36 @@ body{color:#000}
 .track-phone-item .track-status{margin-bottom:14px}
 .track-phone-item .track-status strong{letter-spacing:1px}
 @media(max-width:560px){.track-phone-lookup{padding:18px;margin-top:30px}.track-phone-heading h2{font-size:21px}}
+
+/* Responsive appointment tracking layout */
+.track-card{width:100%;box-sizing:border-box}
+.track-card h1{font-size:clamp(30px,5vw,56px);line-height:1.08;overflow-wrap:anywhere}
+.track-card>p,.track-phone-lookup>p{font-size:clamp(12px,1.5vw,14px);line-height:1.65}
+.track-form label{font-size:clamp(11px,1.4vw,13px)}
+.track-form input{box-sizing:border-box;min-width:0;width:100%;font-size:clamp(13px,1.5vw,15px)}
+.track-form button{min-height:46px;font-size:clamp(12px,1.4vw,14px)}
+.track-forgot-link{font:inherit;font-size:clamp(12px,1.4vw,13px);padding:0;border:0;background:transparent;cursor:pointer}
+.track-phone-heading h2{font-size:clamp(20px,3vw,25px);line-height:1.2}
+.track-result h2{font-size:clamp(21px,3.5vw,27px)}
+.track-result dl>div{align-items:flex-start}
+.track-result dt,.track-result dd{font-size:clamp(11px,1.3vw,13px);line-height:1.5}
+.track-note{font-size:clamp(10px,1.2vw,12px);line-height:1.6}
+@media(max-width:560px){
+  .track-page{padding:18px 12px}
+  .track-page>.admin-back{margin-bottom:20px}
+  .track-card{padding:24px 16px}
+  .track-card h1{font-size:clamp(30px,9vw,42px);margin:14px 0 10px}
+  .track-card>p{font-size:13px}
+  .track-form{gap:14px;margin-top:20px}
+  .track-form input{padding:13px 12px;font-size:14px}
+  .track-form button{width:100%;justify-self:stretch}
+  .track-forgot-link{margin-top:16px}
+  .track-phone-lookup{padding:16px;margin-top:24px}
+  .track-phone-heading h2{font-size:clamp(19px,6vw,23px)}
+  .track-phone-lookup>p{font-size:12px}
+  .track-result{margin-top:22px;padding-top:20px}
+  .track-result dl>div{gap:12px}
+  .track-result dt{flex:0 0 34%}
+  .track-result dd{max-width:66%;overflow-wrap:anywhere}
+  .track-phone-item{padding:14px}
+}
