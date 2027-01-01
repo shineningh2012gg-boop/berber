@@ -175,3 +175,14 @@ body{color:#000}
   .track-result dd{max-width:66%;overflow-wrap:anywhere}
   .track-phone-item{padding:14px}
 }
+
+/* Functional mobile navigation */
+.mobile-book-link{display:none}
+@media(max-width:800px){
+  .topbar{z-index:20}
+  .topbar nav.mobile-open{display:flex;position:absolute;top:100%;left:0;right:0;z-index:30;flex-direction:column;align-items:stretch;gap:0;padding:8px 5% 16px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.08)}
+  .topbar nav.mobile-open a{display:block;padding:15px 4px;border-bottom:1px solid #f0efec;color:#171717;font-size:13px}
+  .topbar nav.mobile-open .mobile-book-link{display:block;color:#9b8059;font-weight:700;border-bottom:0}
+  .menu{display:grid;place-items:center;width:40px;height:40px;padding:8px;cursor:pointer;color:#171717}
+  .menu svg{width:23px;height:23px;stroke-width:1.8}
+}
