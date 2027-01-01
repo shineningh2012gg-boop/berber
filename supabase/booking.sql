@@ -264,3 +264,32 @@ begin
   return jsonb_build_object('id',v_appointment_id,'status','pending');
 end;
 $$;
+
+-- Public phone lookup: returns display-only appointment details, never the private tracking token.
+create or replace function public.get_public_appointments_by_phone(p_phone text)
+returns table (
+  appointment_number text,
+  service_name text,
+  starts_at timestamptz,
+  duration_minutes integer,
+  status text
+)
+language sql
+security definer
+set search_path = ''
+as $$
+  select
+    upper(right(replace(a.id::text, '-', ''), 8)) as appointment_number,
+    a.service_name,
+    a.starts_at,
+    a.duration_minutes,
+    a.status
+  from public.appointments a
+  where regexp_replace(coalesce(a.customer_phone, ''), '[^0-9]', '', 'g')
+      = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
+    and length(regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')) between 10 and 15
+  order by a.starts_at desc
+  limit 10;
+$$;
+revoke all on function public.get_public_appointments_by_phone(text) from public;
+grant execute on function public.get_public_appointments_by_phone(text) to anon, authenticated;
