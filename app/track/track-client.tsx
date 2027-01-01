@@ -38,6 +38,7 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
   const [phoneAppointments, setPhoneAppointments] = useState<PhoneAppointment[] | null>(null);
   const [phoneError, setPhoneError] = useState('');
   const [phoneBusy, setPhoneBusy] = useState(false);
+  const [showPhoneLookup, setShowPhoneLookup] = useState(false);
 
   async function lookup(event: React.FormEvent) {
     event.preventDefault();
@@ -116,8 +117,10 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
           <button className="button button-dark" disabled={busy}>{busy ? 'Kontrol ediliyor…' : 'Randevumu bul'}</button>
         </form>
         {error && <p className="track-error" role="alert">{error}</p>}
-        <a className="track-forgot-link" href="#phone-lookup">Randevu kodumu unuttum <span aria-hidden="true">↓</span></a>
-        <div className="track-phone-lookup" id="phone-lookup">
+        <button type="button" className="track-forgot-link" onClick={() => setShowPhoneLookup(value => !value)} aria-expanded={showPhoneLookup}>
+          Randevu kodumu unuttum <span aria-hidden="true">{showPhoneLookup ? '↑' : '↓'}</span>
+        </button>
+        {showPhoneLookup && <div className="track-phone-lookup" id="phone-lookup">
           <div className="track-phone-heading">
             <span>TAKİP KODUNU BUL</span>
             <h2>Telefon numaranla randevunu bul</h2>
@@ -163,7 +166,7 @@ export default function TrackClient({ initialCode = '' }: { initialCode?: string
               <p className="track-note">İptal işlemi için randevu oluştururken verilen özel NOIR takip kodunu kullanmalısın.</p>
             </div>
           )}
-        </div>
+        </div>}
         {appointment && date && (
           <div className="track-result">
             <div className="track-status">
